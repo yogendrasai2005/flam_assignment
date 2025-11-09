@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collaborative Drawing Canvas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1>🎨 Collaborative Canvas</h1>
+      <div class="room-info">
+        Room: <span id="room-id">default</span>
+        <button id="share-btn" class="btn btn-small">Share</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="status" class="status disconnected">Connecting...</div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Tools Section -->
+      <section class="section">
+        <h3>Tools</h3>
+        <div class="tool-buttons">
+          <button id="brush-btn" class="tool-btn active" title="Brush">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            </svg>
+            <span>Brush</span>
+          </button>
+          <button id="pencil-btn" class="tool-btn" title="Pencil">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+            </svg>
+            <span>Pencil</span>
+          </button>
+          <button id="marker-btn" class="tool-btn" title="Marker">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M12 2v20M2 12h20"/>
+            </svg>
+            <span>Marker</span>
+          </button>
+          <button id="spray-btn" class="tool-btn" title="Spray">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="6" r="1"/>
+              <circle cx="10" cy="4" r="1"/>
+              <circle cx="14" cy="6" r="1"/>
+              <circle cx="8" cy="10" r="1"/>
+              <circle cx="12" cy="8" r="1"/>
+              <circle cx="16" cy="10" r="1"/>
+              <circle cx="10" cy="14" r="1"/>
+              <circle cx="14" cy="12" r="1"/>
+            </svg>
+            <span>Spray</span>
+          </button>
+          <button id="calligraphy-btn" class="tool-btn" title="Calligraphy">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 21l18-18M6 18l12-12M9 15l6-6"/>
+            </svg>
+            <span>Calligraphy</span>
+          </button>
+          <button id="eraser-btn" class="tool-btn" title="Eraser">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 20H7L3 16l10-10 7 7-4 4"/>
+              <path d="M10 10l4 4"/>
+            </svg>
+            <span>Eraser</span>
+          </button>
+          <button id="rectangle-btn" class="tool-btn" title="Rectangle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+            </svg>
+            <span>Rectangle</span>
+          </button>
+          <button id="circle-btn" class="tool-btn" title="Circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span>Circle</span>
+          </button>
+          <button id="line-btn" class="tool-btn" title="Line">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="19" x2="19" y2="5"/>
+            </svg>
+            <span>Line</span>
+          </button>
+          <button id="arrow-btn" class="tool-btn" title="Arrow">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+            <span>Arrow</span>
+          </button>
+          <button id="text-btn" class="tool-btn" title="Text">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 7 4 4 20 4 20 7"/>
+              <line x1="9" y1="20" x2="15" y2="20"/>
+              <line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+            <span>Text</span>
+          </button>
+        </div>
+        
+        <!-- Fill/Stroke Toggle -->
+        <div class="fill-toggle">
+          <label>
+            <input type="checkbox" id="fill-shape">
+            <span>Fill Shapes</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Color Section -->
+      <section class="section">
+        <h3>Color</h3>
+        <div class="color-picker-container">
+          <input type="color" id="color-picker" value="#000000">
+          <label for="color-picker">Pick Color</label>
+        </div>
+        <div class="color-presets">
+          <button class="color-preset" style="background: #000000;" data-color="#000000"></button>
+          <button class="color-preset" style="background: #FF0000;" data-color="#FF0000"></button>
+          <button class="color-preset" style="background: #00FF00;" data-color="#00FF00"></button>
+          <button class="color-preset" style="background: #0000FF;" data-color="#0000FF"></button>
+          <button class="color-preset" style="background: #FFFF00;" data-color="#FFFF00"></button>
+          <button class="color-preset" style="background: #FF00FF;" data-color="#FF00FF"></button>
+          <button class="color-preset" style="background: #00FFFF;" data-color="#00FFFF"></button>
+          <button class="color-preset" style="background: #FFA500;" data-color="#FFA500"></button>
+        </div>
+      </section>
+
+      <!-- Brush Size Section -->
+      <section class="section">
+        <h3>Brush Size</h3>
+        <div class="slider-container">
+          <input type="range" id="line-width" min="1" max="50" value="2">
+          <span id="line-width-value">2</span>px
+        </div>
+      </section>
+
+      <!-- Actions Section -->
+      <section class="section">
+        <h3>Actions</h3>
+        <div class="action-buttons">
+          <button id="undo-btn" class="btn btn-secondary" title="Undo (Ctrl+Z)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v6h6"/>
+              <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/>
+            </svg>
+            Undo
+          </button>
+          <button id="redo-btn" class="btn btn-secondary" title="Redo (Ctrl+Y)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 7v6h-6"/>
+              <path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/>
+            </svg>
+            Redo
+          </button>
+          <button id="clear-btn" class="btn btn-danger">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+            </svg>
+            Clear All
+          </button>
+        </div>
+      </section>
+
+      <!-- Export Section -->
+      <section class="section">
+        <h3>Export</h3>
+        <div class="action-buttons">
+          <button id="export-png-btn" class="btn btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Save PNG
+          </button>
+          <button id="export-json-btn" class="btn btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            Save JSON
+          </button>
+        </div>
+      </section>
+
+      <!-- Users Section -->
+      <section class="section">
+        <h3>Online Users</h3>
+        <div id="users-list" class="users-list">
+          <!-- Users will be added dynamically -->
+        </div>
+      </section>
+
+      <!-- Keyboard Shortcuts -->
+      <section class="section shortcuts">
+        <h3>Shortcuts</h3>
+        <div class="shortcut-list">
+          <div><kbd>Ctrl+Z</kbd> Undo</div>
+          <div><kbd>Ctrl+Y</kbd> Redo</div>
+          <div><kbd>Ctrl+Shift+Z</kbd> Redo</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Canvas Area -->
+    <main class="canvas-container">
+      <canvas id="canvas"></canvas>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="canvas.js"></script>
+  <script src="websocket.js"></script>
+  <script src="main.js"></script>
+
+  <!-- Color preset click handlers -->
+  <script>
+    document.querySelectorAll('.color-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.dataset.color;
+        document.getElementById('color-picker').value = color;
+        document.getElementById('color-picker').dispatchEvent(new Event('change'));
+      });
+    });
+  </script>
+</body>
+</html>
